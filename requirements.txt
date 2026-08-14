@@ -1,0 +1,1 @@
+markitdown[pptx]>=0.1.0
