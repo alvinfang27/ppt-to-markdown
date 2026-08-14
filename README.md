@@ -1,74 +1,76 @@
 # ppt-to-markdown
 
-An [Agent Skills](https://agentskills.io)-compatible skill that converts PowerPoint files (`.pptx` / `.ppt`) into clean Markdown, so any AI agent can read, summarize, translate, or analyze slide decks as text.
+**简体中文** | [English](README_EN.md)
 
-Works with **Claude Code, OpenClaw, WorkBuddy, Cursor**, and any other agent that supports the `SKILL.md` convention — or any agent that can simply run a Python script.
+一个兼容 [Agent Skills](https://agentskills.io) 规范的技能（Skill），将 PowerPoint 文件（`.pptx` / `.ppt`）转换为干净的 Markdown，让任何 AI Agent 都能以文本形式阅读、总结、翻译或分析幻灯片内容。
 
-## What it does
+支持 **Claude Code、OpenClaw、WorkBuddy、Cursor** 等所有支持 `SKILL.md` 约定的 Agent——或者任何能运行 Python 脚本的 Agent。
 
-- Converts slides to Markdown: titles, bullet lists, tables, speaker notes
-- Adds `<!-- Slide number: N -->` markers so the agent can cite slides
-- Strips image tags / base64 data by default (token-efficient, text-only output)
-- Cleans up excess blank lines
-- Legacy `.ppt` support via LibreOffice (auto-converts to `.pptx` first)
+## 功能特性
 
-## Repository structure
+- 将幻灯片转换为 Markdown：标题、列表、表格、演讲者备注
+- 输出包含 `<!-- Slide number: N -->` 分页标记，方便 Agent 引用具体页码
+- 默认剥离图片标签 / base64 数据（输出纯文本，节省 token）
+- 自动清理多余空行
+- 支持旧版 `.ppt` 格式（通过 LibreOffice 自动先转为 `.pptx`）
+
+## 目录结构
 
 ```
 ppt-to-markdown/
-├── SKILL.md            # Agent instructions (metadata + workflow)
-├── requirements.txt    # Python dependencies
+├── SKILL.md            # Agent 指令（元数据 + 工作流程）
+├── requirements.txt    # Python 依赖
 └── scripts/
-    └── ppt_to_md.py    # The converter (also usable standalone)
+    └── ppt_to_md.py    # 转换脚本（也可脱离 Agent 独立使用）
 ```
 
-## Installation
+## 安装
 
-### As an agent skill
+### 作为 Agent Skill 安装
 
-Copy this folder into your agent's skills directory:
+将本文件夹复制到你的 Agent 的 skills 目录：
 
-| Agent | Skills directory |
+| Agent | Skills 目录 |
 |---|---|
-| Claude Code | `~/.claude/skills/` (user) or `.claude/skills/` (project) |
-| WorkBuddy | `~/.workbuddy/skills/` (user) or `.workbuddy/skills/` (project) |
-| OpenClaw | your workspace skills directory |
+| Claude Code | `~/.claude/skills/`（用户级）或 `.claude/skills/`（项目级） |
+| WorkBuddy | `~/.workbuddy/skills/`（用户级）或 `.workbuddy/skills/`（项目级） |
+| OpenClaw | 你的工作区 skills 目录 |
 
-Then install the Python dependency into the interpreter your agent uses:
+然后将 Python 依赖安装到你的 Agent 使用的解释器中：
 
 ```bash
 pip install -r ppt-to-markdown/requirements.txt
 ```
 
-### Standalone (no agent)
+### 独立使用（不依赖 Agent）
 
 ```bash
 pip install "markitdown[pptx]"
 python scripts/ppt_to_md.py slides.pptx -o slides.md
 ```
 
-## Usage
+## 使用方法
 
 ```bash
-# Convert to a .md file
+# 转换并输出 .md 文件
 python3 scripts/ppt_to_md.py "/path/to/slides.pptx" -o "/path/to/slides.md"
 
-# Print to stdout
+# 输出到 stdout
 python3 scripts/ppt_to_md.py "/path/to/slides.pptx"
 
-# Keep image tags in the output
+# 保留输出中的图片标签
 python3 scripts/ppt_to_md.py slides.pptx --keep-images
 ```
 
-**Legacy `.ppt` files** require LibreOffice (`soffice`) on `PATH`; the script converts them to `.pptx` in a temp directory first.
+**旧版 `.ppt` 文件**需要系统 `PATH` 上有 LibreOffice（`soffice`），脚本会先在临时目录将其转换为 `.pptx`。
 
-**Exit codes:** `0` success · `2` bad input file · `3` missing `markitdown`
+**退出码：** `0` 成功 · `2` 输入文件错误 · `3` 缺少 `markitdown` 依赖
 
-## Limitations
+## 限制说明
 
-- Text extraction only: charts become their text/table content; purely visual slides (screenshots, diagrams) yield little or no text.
-- Speaker notes are included under a `### Notes:` heading when present.
+- 仅提取文本内容：图表会转换为其文字/表格内容；纯视觉型幻灯片（截图、图解）几乎提取不出文字。
+- 如幻灯片包含演讲者备注，会输出在 `### Notes:` 标题下。
 
-## License
+## 许可证
 
 MIT
